@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CustomMultiSelect Demo</title>
+<style>
+  :root{
+    --bg:#f4f6fb;
+    --card:#ffffff;
+    --ink:#0f172a;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --accent:#4f46e5;
+    --accent-soft:#eef2ff;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#6366f1 100%);
+    color:#fff;
+    padding:40px 24px 88px;
+  }
+  .topbar-inner{max-width:1120px;margin:0 auto;}
+  .eyebrow{
+    display:inline-block;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    background:rgba(255,255,255,.16);
+    padding:4px 10px;
+    border-radius:999px;
+    margin-bottom:14px;
+  }
+  .topbar h1{margin:0 0 8px;font-size:30px;line-height:1.2;letter-spacing:-.01em;}
+  .topbar p{margin:0;max-width:640px;color:rgba(255,255,255,.85);font-size:15px;}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;}
+  .badge{
+    font-size:12.5px;
+    padding:5px 11px;
+    border-radius:999px;
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.22);
+  }
+
+  /* ---------- Layout ---------- */
+  .page{
+    max-width:1120px;
+    margin:-56px auto 56px;
+    padding:0 24px;
+    display:grid;
+    grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);
+    gap:24px;
+    align-items:start;
+  }
+  .page > *{min-width:0;}
+  @media (max-width:900px){
+    .page{grid-template-columns:minmax(0,1fr);}
+    .sticky{position:static;}
+    .topbar h1{font-size:25px;}
+  }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:24px;
+  }
+  .card + .card{margin-top:24px;}
+  .card h2{margin:0 0 4px;font-size:17px;}
+  .card .sub{margin:0 0 20px;color:var(--muted);font-size:13.5px;}
+
+  /* ---------- Form fields ---------- */
+  .field{margin-bottom:22px;}
+  .field:last-of-type{margin-bottom:0;}
+  .field-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:6px;
+  }
+  label.lbl{font-size:14px;font-weight:600;}
+  .field-count{
+    font-size:12px;
+    color:var(--accent);
+    background:var(--accent-soft);
+    padding:2px 9px;
+    border-radius:999px;
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .help{margin:6px 0 0;font-size:12.5px;color:var(--muted);}
+  .help code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:12px;}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  @media (max-width:640px){.two-col{grid-template-columns:1fr;}}
+
+  /* ---------- Buttons ---------- */
+  .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .btn{
+    font:inherit;
+    font-size:13px;
+    padding:7px 13px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    cursor:pointer;
+    transition:background .12s,border-color .12s;
+  }
+  .btn:hover{background:#f8fafc;border-color:#cbd5e1;}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;padding:10px 20px;font-size:14px;}
+  .btn.primary:hover{background:#4338ca;}
+  .form-actions{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    margin-top:26px;
+    padding-top:20px;
+    border-top:1px solid var(--line);
+  }
+
+  /* ---------- Output panel ---------- */
+  .sticky{position:sticky;top:20px;}
+  .out-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+  .out-title h2{margin:0;font-size:17px;}
+  .live-dot{
+    font-size:12px;color:#16a34a;display:flex;align-items:center;gap:6px;
+  }
+  .live-dot::before{
+    content:"";width:8px;height:8px;border-radius:50%;background:#22c55e;
+    box-shadow:0 0 0 3px rgba(34,197,94,.2);
+  }
+  pre.out{
+    margin:0;
+    background:#0f172a;
+    color:#e2e8f0;
+    border-radius:10px;
+    padding:14px 16px;
+    font-size:12.5px;
+    line-height:1.65;
+    max-height:340px;
+    overflow:auto;
+    white-space:pre-wrap;
+    word-break:normal;
+    overflow-wrap:break-word;
+  }
+  pre.out .k{color:#a5b4fc;}
+  pre.out .v{color:#86efac;}
+  pre.out .empty{color:#64748b;font-style:italic;}
+  .out-note{margin:10px 0 0;font-size:12.5px;color:var(--muted);}
+
+  /* ---------- Keyboard list ---------- */
+  .keys{list-style:none;margin:0;padding:0;display:grid;gap:10px;}
+  .keys li{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;align-items:center;}
+  kbd{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12px;
+    background:#f1f5f9;
+    border:1px solid var(--line);
+    border-bottom-width:2px;
+    border-radius:6px;
+    padding:2px 7px;
+    white-space:nowrap;
+  }
+
+  /* ---------- How-to section ---------- */
+  h3.step{display:flex;align-items:center;gap:10px;margin:22px 0 4px;font-size:15px;}
+  h3.step:first-of-type{margin-top:6px;}
+  h3.step .num{
+    width:24px;height:24px;border-radius:50%;
+    background:var(--accent);color:#fff;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:12.5px;font-weight:700;flex:none;
+  }
+  h3.sub-h{margin:26px 0 6px;font-size:14.5px;}
+  pre.code{
+    margin:8px 0 0;
+    background:#0f172a;
+    color:#e2e8f0;
+    border-radius:10px;
+    padding:14px 16px;
+    font-size:12.5px;
+    line-height:1.6;
+    overflow:auto;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  .tbl-wrap{overflow-x:auto;}
+  table.tbl{width:100%;min-width:480px;border-collapse:collapse;font-size:13px;margin-top:6px;}
+  table.tbl th,table.tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  table.tbl th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);}
+  table.tbl code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:12px;white-space:nowrap;}
+  ul.notes{margin:6px 0 0;padding-left:20px;font-size:13.5px;color:#334155;}
+  ul.notes li{margin-bottom:6px;}
+  ul.notes code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:12px;}
+  .card .sub code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:12px;}
+
+  footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 24px 40px;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="eyebrow">Vanilla JS · No dependencies</span>
+    <h1>CustomMultiSelect demo</h1>
+    <p>A lightweight, Select2-style multi-select that upgrades any <code>&lt;select multiple&gt;</code>. Saved selections from the server are picked up automatically, and the original field keeps submitting as normal.</p>
+    <div class="badges">
+      <a class="badge" href="#how-to-use" style="color:#fff;text-decoration:none;font-weight:600">How to use it ↓</a>
+      <span class="badge">No jQuery</span>
+      <span class="badge">Type to search</span>
+      <span class="badge">Keyboard friendly</span>
+      <span class="badge">Works with any form</span>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- ================= LEFT: FORM ================= -->
+  <div>
+    <form id="demoForm" class="card" autocomplete="off">
+      <h2>Store settings</h2>
+      <p class="sub">Five different fields, one script. Try searching, selecting and removing tags.</p>
+
+      <!-- 1. Large list with saved selections -->
+      <div class="field">
+        <div class="field-head">
+          <label class="lbl" for="trending_product_ids">Trending products</label>
+          <span class="field-count" data-count-for="trending_product_ids">0 selected</span>
+        </div>
+        <select name="attsct_options[trending_product_ids][]" id="trending_product_ids" multiple>
+          <option value="4662">Aadhya Red and White</option>
+          <option value="4661">Sangita</option>
+          <option value="4660" selected="selected">Bindiya</option>
+          <option value="4638" selected="selected">Savitri</option>
+          <option value="4637" selected="selected">Ketan</option>
+          <option value="4633" selected="selected">Jhanda</option>
+          <option value="4632" selected="selected">Tiranga 3</option>
+          <option value="4631">Dhvaj</option>
+          <option value="4605">Zanskar Mini</option>
+          <option value="4601">Yamuna Mini</option>
+          <option value="4600">Narmada Mini</option>
+          <option value="4573" selected="selected">Mahanadi Mini</option>
+          <option value="4569" selected="selected">Kaveri Mini</option>
+          <option value="4568">Krishna Mini</option>
+          <option value="4567">Jhelum Mini</option>
+          <option value="4537">Godavari Mini</option>
+          <option value="4536">Gomti Mini</option>
+          <option value="4535">Ganga Mini</option>
+          <option value="4531">Dwaki Mini</option>
+          <option value="4504">Brahmaputra Mini</option>
+          <option value="4500">Bhagirati Mini</option>
+          <option value="4499">Kshitija Mini</option>
+          <option value="4498">Ritika Mini</option>
+          <option value="4497">Kusum Mini</option>
+          <option value="4468">Pushpavali Mini</option>
+          <option value="4467">Dharini Mini</option>
+          <option value="4466">Anaisha Mini</option>
+          <option value="4462">Ranjana Mini</option>
+          <option value="4435">Panetar Mini</option>
+          <option value="4434">Rangoli Mini</option>
+          <option value="4430">Tritha Mini</option>
+          <option value="4429">Parineeta Mini</option>
+          <option value="4399">Peethi Mini</option>
+          <option value="4398">Nishka Mini</option>
+          <option value="4397">Diva Mini</option>
+          <option value="4393">Avani Mini</option>
+          <option value="4367">Gulal Mini</option>
+          <option value="4366">Hathisavari Mini</option>
+          <option value="4365">Hasti Mini</option>
+          <option value="4361">Narikunj Mini</option>
+          <option value="4360">Navratna Mini</option>
+          <option value="4333">Vina Mini</option>
+          <option value="4329">Sajni Mini</option>
+          <option value="4328">Nandini Mini</option>
+          <option value="4327">Ragini Mini</option>
+          <option value="4297">Khanak Mini</option>
+          <option value="4296">Mrida Mini</option>
+          <option value="4295">Banjara Mini</option>
+          <option value="4291">Mohini Mini</option>
+          <option value="4261">Manushi Mini</option>
+          <option value="4260">Bhavya Mini</option>
+          <option value="4259">Kashyapi Mini</option>
+          <option value="4258">Inara Mini</option>
+          <option value="4232">Reva Mini</option>
+          <option value="4231">Veda Mini</option>
+          <option value="4230">Kaushika</option>
+          <option value="4225">Kinnari Mini</option>
+          <option value="4151">Myra Mini</option>
+          <option value="4150">Vamika Mini</option>
+          <option value="4145">Aadhya Mini</option>
+          <option value="4144">Aarshi Mini</option>
+          <option value="4143">Aaina Mini</option>
+          <option value="4142">Saisha</option>
+          <option value="4141">Falguni</option>
+          <option value="4140">Sundari</option>
+          <option value="4139">Pavani</option>
+          <option value="4138">Devisha</option>
+          <option value="4137">Charita</option>
+          <option value="4136">Ratna</option>
+          <option value="4135">Nitara</option>
+          <option value="4134">Prisha</option>
+          <option value="4133">Nishtha</option>
+          <option value="4132">Antra</option>
+          <option value="4127">Tara</option>
+          <option value="4120">Pari</option>
+          <option value="4119">Niva</option>
+          <option value="4118">Sana</option>
+          <option value="4117">Anjika</option>
+          <option value="4116">Tishya</option>
+          <option value="4115">Kashvi</option>
+          <option value="4114">Aashi</option>
+          <option value="4113">Saanj</option>
+          <option value="4112">Saili</option>
+          <option value="4111">Yamini</option>
+          <option value="4110">Jagvi</option>
+          <option value="4103">Juhi</option>
+          <option value="4102">Kuhu</option>
+          <option value="4101">Sneha</option>
+          <option value="4100">Lekha</option>
+          <option value="4099">Viha</option>
+          <option value="4098">Tanvi</option>
+          <option value="4085">Chitra</option>
+          <option value="4084">Urvi</option>
+          <option value="4050">Cheshta</option>
+          <option value="4012">Damini</option>
+          <option value="4005">Vedanshi</option>
+          <option value="3998">Netra</option>
+          <option value="3991">Eka</option>
+          <option value="3990">Bandini</option>
+          <option value="3958">Aarohi</option>
+          <option value="3951">Suhani</option>
+          <option value="3945">Aarvi</option>
+          <option value="3938">Krisha</option>
+          <option value="3905">Kairavi</option>
+          <option value="3898">Vandani</option>
+          <option value="3891">Kalki</option>
+          <option value="3884">Varahi</option>
+          <option value="3845">Janya</option>
+          <option value="3838">Mahima</option>
+          <option value="3831">Vaani</option>
+          <option value="3824">Ruhi</option>
+          <option value="3786">Ahana</option>
+          <option value="3785">Vidhya</option>
+          <option value="3784">Varuni</option>
+          <option value="3783">Nirvi</option>
+          <option value="3782">Ishanvi</option>
+          <option value="3749">Meher</option>
+          <option value="3742">Siddhi</option>
+          <option value="3709">Rachana</option>
+          <option value="3702">Navya</option>
+          <option value="3695">Brinda</option>
+          <option value="3688">Harika</option>
+          <option value="3649">Risna</option>
+          <option value="3643">Amrita</option>
+          <option value="3637">Garima</option>
+          <option value="3631">Keya</option>
+          <option value="3630">Keshi</option>
+          <option value="3598">Kangana</option>
+          <option value="3591">Mirat</option>
+          <option value="3584">Tarika</option>
+          <option value="3577">Amara</option>
+          <option value="3544">Surili</option>
+          <option value="3537">Parul</option>
+          <option value="3530">Devika</option>
+          <option value="3523">Anusha</option>
+          <option value="3483">Madhavi</option>
+          <option value="3476">Idika</option>
+          <option value="3467">Sambhavi</option>
+          <option value="3460">Lalima</option>
+          <option value="3428">Yugma</option>
+          <option value="3427">Malika</option>
+          <option value="3426">Anchal</option>
+          <option value="3425">Vasudha</option>
+          <option value="3424">Tanishka</option>
+          <option value="3381">Kusum Kids</option>
+          <option value="3380">Parineeta Kids</option>
+          <option value="3376">Peethi  Kids</option>
+          <option value="3375">Ragini Kids</option>
+          <option value="3349">Mrida Kids</option>
+          <option value="3345">Banjara Kids</option>
+          <option value="3344">Mohini Kids</option>
+          <option value="3343">Bhavya Kids</option>
+          <option value="3342">Nitya Kids</option>
+          <option value="3312">Nisha Kids</option>
+          <option value="3311">Gohar Kids</option>
+          <option value="3310">Ishi Kids</option>
+          <option value="3309">Rishvi Kids</option>
+          <option value="3303">Bhavini Kids</option>
+          <option value="3277">Kriti Kids</option>
+          <option value="3276">Veda Kids</option>
+          <option value="3272">Malini Kids</option>
+          <option value="3271">Gunjan Kids</option>
+          <option value="3270">Anokhi Kids</option>
+          <option value="3241">Kaushika Kids</option>
+          <option value="3240">Myra Kids</option>
+          <option value="3239">Dwiti Kids</option>
+          <option value="3238">Yatika Kids</option>
+          <option value="3232">Tvisha Kids</option>
+          <option value="3203">Kaya Kids</option>
+          <option value="3202">Anika Kids</option>
+          <option value="3201">Flurocent Gotapatti Kids</option>
+          <option value="3200">Pearl Gottapati Kids</option>
+          <option value="3199">Pastel Gottapati Kids</option>
+          <option value="3175">Hamper XL04</option>
+          <option value="3170">Hamper XL03</option>
+          <option value="3169">Hamper XL02</option>
+          <option value="3138">Hamper XL01</option>
+          <option value="3137">Hamper L04</option>
+          <option value="3132">Hamper L03</option>
+          <option value="3131">Hamper L02</option>
+          <option value="3100">Hamper L01</option>
+          <option value="3099">Hamper M04</option>
+          <option value="3093">Hamper M03</option>
+          <option value="3092">Hamper M02</option>
+          <option value="3030">Hamper M01</option>
+          <option value="3023">Hamper S04</option>
+          <option value="3022">Hamper S03</option>
+          <option value="3017">Hamper S02</option>
+          <option value="3016">Hamper S01</option>
+          <option value="3010">Freya</option>
+          <option value="3009">Dracy</option>
+          <option value="3004">Ceri</option>
+          <option value="3003">Leslie</option>
+          <option value="2998">Brianna</option>
+          <option value="2997">Evie</option>
+          <option value="2996">Vida</option>
+          <option value="2990">Chandani</option>
+          <option value="2989">Bhavitha</option>
+          <option value="2984">Vamsi</option>
+          <option value="2983">Dhwani</option>
+          <option value="2982">Vani</option>
+          <option value="2976">Shwet Vanya</option>
+          <option value="2975">Kali Yara</option>
+          <option value="2974">Amaya Vanya</option>
+          <option value="2967">Amber Meera</option>
+          <option value="2966">Shwet Yara</option>
+          <option value="2965">Keshi Vanya</option>
+          <option value="2959">Ina Meera</option>
+          <option value="2958">Keshi Yara</option>
+          <option value="2951">Ina Vanya</option>
+          <option value="2950">Kali Meera</option>
+          <option value="2943">Kali Vanya</option>
+          <option value="2942">Griva Yara</option>
+          <option value="2941">Neel Meera</option>
+          <option value="2933">Siya Yara</option>
+          <option value="2932">Rushi Vanya</option>
+          <option value="2931">Griva Meera</option>
+          <option value="2925">Ina Yara</option>
+          <option value="2924">Neel Vanya</option>
+          <option value="2918">Siya Meera</option>
+          <option value="2917">Rushi Yara</option>
+          <option value="2916">Amber Vanya</option>
+          <option value="2908">Shwet Meera</option>
+          <option value="2907">Neel Yara</option>
+          <option value="2906">Siya Vanya</option>
+          <option value="2899">Keshi Meera</option>
+          <option value="2898">Amaya Yara</option>
+          <option value="2897">Griva Vanya</option>
+          <option value="2890">Rushi Meera</option>
+          <option value="2889">Amber Yara</option>
+          <option value="2888">Siya Pahal</option>
+          <option value="2882">Rushi Dhara</option>
+          <option value="2881">Neel Kayra</option>
+          <option value="2880">Keshi Pahal</option>
+          <option value="2879">Griva Kayra</option>
+          <option value="2874">Ina Dhara</option>
+          <option value="2873">Rushi Pahal</option>
+          <option value="2872">Amber Kayra</option>
+          <option value="2871">Griva Dhara</option>
+          <option value="2866">Neel Pahal</option>
+          <option value="2865">Siya Kayra</option>
+          <option value="2864">Shwet Dhara</option>
+          <option value="2863">Ina Kayra</option>
+          <option value="2858">Amaya Pahal</option>
+          <option value="2857">Kali Kayra</option>
+          <option value="2856">Amber Dhara</option>
+          <option value="2855">Shwet Pahal</option>
+          <option value="2850">Keshi Kayra</option>
+          <option value="2849">Amaya Dhara</option>
+          <option value="2848">Kali Pahal</option>
+          <option value="2847">Amaya Kayra</option>
+          <option value="2841">Keshi Dhara</option>
+          <option value="2840">Ina Pahal</option>
+          <option value="2839">Rushi Kayra</option>
+          <option value="2838">Siya Dhara</option>
+          <option value="2833">Griva Pahal</option>
+          <option value="2832">Kali Dhara</option>
+          <option value="2831">Amber Pahal</option>
+          <option value="2830">Shwet Kayra</option>
+          <option value="2829">Neel Dhara</option>
+          <option value="2828">Nishthuri</option>
+          <option value="2827">Manjira</option>
+          <option value="2826">Mandakini</option>
+          <option value="2825">Nirdhara</option>
+          <option value="2824">Kalindi</option>
+          <option value="2823">Sukheta</option>
+          <option value="2822">Mahi</option>
+          <option value="2821">Nazakat</option>
+          <option value="2820">Amoli</option>
+          <option value="2819">Aviva</option>
+          <option value="2818">Sanvi</option>
+          <option value="2817">Shilpi</option>
+          <option value="2816">Vrushali</option>
+          <option value="2815">Shristi</option>
+          <option value="2814">Barkha</option>
+          <option value="2813">Rohini</option>
+          <option value="2812">Zarina</option>
+          <option value="2811">Kartika</option>
+          <option value="2810">Resham</option>
+          <option value="2809">Javi</option>
+          <option value="2808">Arsiha</option>
+          <option value="2807">Raini</option>
+          <option value="2806">Kiara</option>
+          <option value="2805">Asra</option>
+          <option value="2804">Navaya</option>
+          <option value="2745">Mahanadi</option>
+          <option value="2731">Kaveri</option>
+          <option value="2717">Dawki</option>
+          <option value="2716">Sindhu</option>
+          <option value="2689">Zanskar</option>
+          <option value="2675">Krishna</option>
+          <option value="2661">Brahmaputra</option>
+          <option value="2647">Godavari</option>
+          <option value="2633">Narmada</option>
+          <option value="2619">Bhagirati</option>
+          <option value="2605">Yamuna</option>
+          <option value="2591">Ganga</option>
+          <option value="2577">Gomti</option>
+          <option value="2563">Jhelum</option>
+          <option value="2549">Alakananda</option>
+          <option value="2535">Ravi</option>
+          <option value="2528">Aarvari</option>
+          <option value="2513">Tapi</option>
+          <option value="2499">Saraswati</option>
+          <option value="2485">Sabarmati</option>
+          <option value="2471">Nadi-J</option>
+          <option value="2464">Nadi-I</option>
+          <option value="2450">Nadi-H</option>
+          <option value="2436">Nadi-G</option>
+          <option value="2422">Nadi-F</option>
+          <option value="2408">Nadi-E</option>
+          <option value="2394">Nadi-D</option>
+          <option value="2381">Nadi-C</option>
+          <option value="2368">Nadi-B</option>
+          <option value="2355">Nadi-A</option>
+          <option value="2343">Kshitija</option>
+          <option value="2330">Ritika</option>
+          <option value="2317">Kusum</option>
+          <option value="2304">Pushpavali</option>
+          <option value="2292">Dharini</option>
+          <option value="2279">Anaisha</option>
+          <option value="2267">Ranjana</option>
+          <option value="2255">Panetar</option>
+          <option value="2243">Rangoli</option>
+          <option value="2231">Tirtha</option>
+          <option value="2218">Parineeta</option>
+          <option value="2205">Peethi</option>
+          <option value="2192">Nishka</option>
+          <option value="2179">Diva</option>
+          <option value="2166">Avani</option>
+          <option value="2154">Gulal</option>
+          <option value="2142">Hathisavari</option>
+          <option value="2129">Hasti</option>
+          <option value="2112">Narikunj</option>
+          <option value="2105">Navratna</option>
+          <option value="2092">Vina</option>
+          <option value="2079">Sajni</option>
+          <option value="2067">Nandini</option>
+          <option value="2066">Ragini</option>
+          <option value="2042">Khanak</option>
+          <option value="2029">Mrida</option>
+          <option value="2016">Banjara</option>
+          <option value="2003">Mohini</option>
+          <option value="2002">Manushi</option>
+          <option value="1978">Anshi</option>
+          <option value="1965">Bhavya</option>
+          <option value="1947">Isha</option>
+          <option value="1940">Nitya</option>
+          <option value="1928">Sitara</option>
+          <option value="1915">Nisha</option>
+          <option value="1896">Gohar</option>
+          <option value="1895">Mayuri</option>
+          <option value="1876">Rajni</option>
+          <option value="1863">Gauri</option>
+          <option value="1850">Shagun</option>
+          <option value="1849">Ishi</option>
+          <option value="1812">Rishvi</option>
+          <option value="1805">Bhavini</option>
+          <option value="1798">Kriti</option>
+          <option value="1785">Kashyapi</option>
+          <option value="1772">Inara</option>
+          <option value="1771">Reva</option>
+          <option value="1770">Veda</option>
+          <option value="1733">Malini</option>
+          <option value="1720">Gunjan</option>
+          <option value="1708">Vanita</option>
+          <option value="1695">Anokhi</option>
+          <option value="1682">Jivika</option>
+          <option value="1670">Prathvi</option>
+          <option value="1657">Akshi</option>
+          <option value="1644">Kalaa</option>
+          <option value="1632">Kaushika</option>
+          <option value="1619">Kinnari</option>
+          <option value="1606">Myra</option>
+          <option value="1593">Maya</option>
+          <option value="1580">Vamika</option>
+          <option value="1567">Aadhya</option>
+          <option value="1554">Aarshi</option>
+          <option value="1541">Aaina</option>
+          <option value="1528">Dwiti</option>
+          <option value="1521">Yatika</option>
+          <option value="1505">Mandira</option>
+          <option value="1492">Tvisha</option>
+          <option value="1479">Chanda</option>
+          <option value="1466">Advika</option>
+          <option value="1453">Meraki</option>
+          <option value="1428">Misa</option>
+          <option value="1395">Kaya</option>
+          <option value="1379">Anika</option>
+          <option value="1365">Amodini</option>
+          <option value="1352">Roshini</option>
+          <option value="1347">Flurocent Gotapatti</option>
+          <option value="1346">Pearl Gottapati</option>
+          <option value="1345">Pastel Gottapati</option>
+          <option value="1341">Classic Gottapati</option>
+          <option value="1340">Classy</option>
+          <option value="1339">Sharon</option>
+          <option value="1335">Savoury</option>
+          <option value="1334">Regal</option>
+          <option value="1333">Highness</option>
+          <option value="1332">Fairy</option>
+          <option value="1327">Precious</option>
+          <option value="1326">Glory</option>
+          <option value="1325">Kimaya</option>
+          <option value="1321">Ananya</option>
+          <option value="1320">Suchi</option>
+          <option value="1319">Vrutika</option>
+          <option value="1318">Titali</option>
+          <option value="1313">Chaitna</option>
+          <option value="1312">Surbhi</option>
+          <option value="1311">Truhina</option>
+          <option value="1307">Yutika</option>
+          <option value="1306">Zahar</option>
+          <option value="1305">Shyok</option>
+          <option value="1304">Romshi</option>
+          <option value="1300">Vipasa</option>
+          <option value="1299">Mahananda</option>
+          <option value="1298">Koshi</option>
+          <option value="1294">Kalhati</option>
+          <option value="1293">Panam</option>
+          <option value="1292">Jogini</option>
+          <option value="1291">Barna</option>
+          <option value="1286">Gangotri</option>
+          <option value="1285">Purna</option>
+          <option value="1284">Mavi</option>
+          <option value="1283">Naya</option>
+          <option value="1278">Prakriti</option>
+          <option value="1277">Aakriti</option>
+          <option value="1276">Ira</option>
+          <option value="1275">Aarunya</option>
+          <option value="1274">Noori</option>
+          <option value="1273">Maithali</option>
+          <option value="1272">Chhavi</option>
+          <option value="1271">Kumud</option>
+          <option value="1270">Inayat</option>
+          <option value="1269">Mughdha</option>
+          <option value="1268">Vaibhavi</option>
+          <option value="1267">Zuri</option>
+          <option value="1266">Ayana</option>
+          <option value="1265">Gunjita</option>
+          <option value="1264">Manya</option>
+          <option value="1263">Anvi</option>
+          <option value="1262">Ada</option>
+          <option value="1261">Yukti</option>
+          <option value="1260">Ziya</option>
+          <option value="1259">Naira</option>
+          <option value="1258">Aabha</option>
+          <option value="1257">Ahvi</option>
+          <option value="1256">Nirja</option>
+          <option value="1255">Rati</option>
+          <option value="1254">Mihika</option>
+          <option value="1250">Saumya</option>
+          <option value="1249">Meera</option>
+          <option value="1248">Vrisha</option>
+          <option value="1247">Yadavi</option>
+          <option value="1246">Kavya</option>
+          <option value="1245">Vedika</option>
+          <option value="1244">Tanishi</option>
+          <option value="1243">Rachita</option>
+          <option value="1184">Zeal</option>
+          <option value="1164">Spectrum</option>
+          <option value="1144">Shadowy</option>
+          <option value="1131">Rosaline</option>
+          <option value="1118">Princy</option>
+          <option value="1117">Majesty</option>
+          <option value="1104">Prestige</option>
+          <option value="1103">Juliet</option>
+          <option value="1090">Mystical</option>
+          <option value="1082">Jazzy</option>
+          <option value="1076">Marvellous</option>
+          <option value="1070">Harmony</option>
+          <option value="1064">Grace</option>
+          <option value="1015">Floret</option>
+          <option value="1004">Daisy</option>
+          <option value="972">Crystal</option>
+          <option value="971">Charmastic</option>
+          <option value="970">Blusey</option>
+          <option value="969">Amity</option>
+          <option value="968">Alchemy</option>
+          <option value="967">Imperial</option>
+          <option value="933">Teysi</option>
+          <option value="920">Roza</option>
+          <option value="919">Nalini</option>
+          <option value="918">Kalyani</option>
+          <option value="917">Arkida</option>
+          <option value="916">Adilia</option>
+          <option value="914">Customise Set</option>
+          <option value="858">Varda</option>
+          <option value="851">Padmini</option>
+        </select>
+        <p class="help">489 options, 7 pre-selected the way PHP would output them with <code>selected="selected"</code>.</p>
+        <div class="btn-row">
+          <button type="button" class="btn" id="btnRandom">Pick 5 random</button>
+          <button type="button" class="btn" id="btnReset">Reset to saved</button>
+          <button type="button" class="btn" id="btnClear">Clear all</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- 2. Categories -->
+        <div class="field">
+          <div class="field-head">
+            <label class="lbl" for="categories">Categories</label>
+            <span class="field-count" data-count-for="categories">0 selected</span>
+          </div>
+          <select name="product_cats[]" id="categories" multiple>
+            <option value="bangles" selected>Bangles</option>
+            <option value="silk-thread">Silk thread bangles</option>
+            <option value="kids">Kids collection</option>
+            <option value="hampers" selected>Gift hampers</option>
+            <option value="gottapati">Gottapati</option>
+            <option value="bridal">Bridal sets</option>
+            <option value="festive">Festive edit</option>
+            <option value="minis">Minis</option>
+            <option value="daily-wear">Daily wear</option>
+            <option value="oxidised">Oxidised</option>
+          </select>
+        </div>
+
+        <!-- 3. Tags -->
+        <div class="field">
+          <div class="field-head">
+            <label class="lbl" for="tags">Product tags</label>
+            <span class="field-count" data-count-for="tags">0 selected</span>
+          </div>
+          <select name="product_tags[]" id="tags" multiple>
+            <option value="new">New arrival</option>
+            <option value="bestseller" selected>Bestseller</option>
+            <option value="handmade" selected>Handmade</option>
+            <option value="limited">Limited edition</option>
+            <option value="gift">Gift idea</option>
+            <option value="wedding">Wedding</option>
+            <option value="festive">Festive</option>
+            <option value="eco">Eco friendly</option>
+            <option value="sale">On sale</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- 4. Auto-init via data attribute -->
+        <div class="field">
+          <div class="field-head">
+            <label class="lbl" for="regions">Delivery regions</label>
+            <span class="field-count" data-count-for="regions">0 selected</span>
+          </div>
+          <select name="regions[]" id="regions" multiple data-custom-multiselect data-placeholder="Search states…">
+            <option value="GJ" selected>Gujarat</option>
+            <option value="MH">Maharashtra</option>
+            <option value="RJ">Rajasthan</option>
+            <option value="MP">Madhya Pradesh</option>
+            <option value="DL">Delhi</option>
+            <option value="KA">Karnataka</option>
+            <option value="TN">Tamil Nadu</option>
+            <option value="WB">West Bengal</option>
+            <option value="UP">Uttar Pradesh</option>
+            <option value="PB">Punjab</option>
+            <option value="KL">Kerala</option>
+            <option value="TS">Telangana</option>
+          </select>
+          <p class="help">Auto-initialised with <code>data-custom-multiselect</code>, no JS call needed.</p>
+        </div>
+
+        <!-- 5. Custom option renderer -->
+        <div class="field">
+          <div class="field-head">
+            <label class="lbl" for="payments">Payment methods</label>
+            <span class="field-count" data-count-for="payments">0 selected</span>
+          </div>
+          <select name="payments[]" id="payments" multiple>
+            <option value="upi" selected>UPI</option>
+            <option value="card" selected>Credit / debit card</option>
+            <option value="netbanking">Net banking</option>
+            <option value="wallet">Wallet</option>
+            <option value="cod">Cash on delivery</option>
+          </select>
+          <p class="help">Uses the <code>formatOption</code> setting for custom row labels.</p>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn primary">Save settings</button>
+        <span class="help" style="margin:0">Shows the exact payload a PHP handler would receive.</span>
+      </div>
+    </form>
+
+    <!-- ================= HOW TO USE ================= -->
+    <section class="card" id="how-to-use">
+      <h2>How to use it</h2>
+      <p class="sub">Three steps to upgrade any <code>&lt;select multiple&gt;</code>. No jQuery or other libraries needed.</p>
+
+      <h3 class="step"><span class="num">1</span> Include the script</h3>
+      <p class="help">Load it before the code that creates the widgets. Keep <code>multiselect.min.js.map</code> in the same folder if you want readable stack traces in DevTools.</p>
+      <pre class="code">&lt;script src="assets/js/multiselect.min.js"&gt;&lt;/script&gt;</pre>
+
+      <h3 class="step"><span class="num">2</span> Write a normal multi-select</h3>
+      <p class="help">Whatever options your server renders are used as the data. Options with <code>selected</code> show up as pre-selected tags.</p>
+      <pre class="code">&lt;select name="things[]" id="things" multiple&gt;
+  &lt;option value="1"&gt;Apple&lt;/option&gt;
+  &lt;option value="2" selected&gt;Banana&lt;/option&gt;
+  &lt;option value="3"&gt;Cherry&lt;/option&gt;
+&lt;/select&gt;</pre>
+
+      <h3 class="step"><span class="num">3</span> Turn it on</h3>
+      <p class="help">Pick one of two ways:</p>
+      <pre class="code">&lt;!-- A) No JS call: add a data attribute to the select --&gt;
+&lt;select name="things[]" multiple data-custom-multiselect data-placeholder="Search…"&gt;…&lt;/select&gt;
+
+&lt;!-- B) Manual: create it yourself, with options --&gt;
+&lt;script&gt;
+  const widget = new CustomMultiSelect('#things', {
+    placeholder: 'Search things…'
+  });
+&lt;/script&gt;</pre>
+
+      <h3 class="sub-h">Options</h3>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Option</th><th>Default</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>placeholder</code></td><td><code>'Search…'</code></td><td>Text shown in the search box when nothing is selected</td></tr>
+          <tr><td><code>maxTagLength</code></td><td><code>180</code></td><td>Max width in px of a tag before its label is cut off with …</td></tr>
+          <tr><td><code>closeOnSelect</code></td><td><code>false</code></td><td>Close the list after each pick</td></tr>
+          <tr><td><code>noResultsText</code></td><td><code>'No matches found'</code></td><td>Message when the search finds nothing</td></tr>
+          <tr><td><code>selectAllText</code></td><td><code>'Select all (filtered)'</code></td><td>Label of the select-all button</td></tr>
+          <tr><td><code>clearAllText</code></td><td><code>'Clear all'</code></td><td>Label of the clear button</td></tr>
+          <tr><td><code>formatOption</code></td><td><code>null</code></td><td>Function <code>(opt) =&gt; html</code> for custom row labels. You must escape any user text yourself.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 class="sub-h">Methods</h3>
+      <pre class="code">widget.getValue();              // ['2', '3']  selected values
+widget.setValue(['1', '3']);    // select exactly these
+widget.setOptions([             // replace the whole list (e.g. after AJAX)
+  { id: '10', text: 'Mango', selected: true }
+]);
+widget.open();  widget.close();
+widget.destroy();               // restore the original select</pre>
+
+      <h3 class="sub-h">Events and forms</h3>
+      <p class="help">The original <code>&lt;select&gt;</code> stays in the page (hidden) and is kept in sync, so the form submits exactly as before and <code>$_POST['things']</code> is the same array in PHP. A normal <code>change</code> event fires on it whenever the selection changes:</p>
+      <pre class="code">document.getElementById('things').addEventListener('change', function () {
+  console.log([...this.selectedOptions].map(o =&gt; o.value));
+});</pre>
+
+      <h3 class="sub-h">WordPress</h3>
+      <p class="help">Enqueue the file in the footer, then either use the data attribute or initialise in an inline script so the order is guaranteed. In the PHP template, use <code>selected()</code> to output saved values.</p>
+      <pre class="code">add_action( 'admin_enqueue_scripts', function () {
+  wp_enqueue_script( 'custom-multiselect',
+    plugin_dir_url( __FILE__ ) . 'assets/js/multiselect.min.js',
+    [], '1.1.0', true );
+  wp_add_inline_script( 'custom-multiselect',
+    "new CustomMultiSelect('#trending_product_ids');" );
+} );
+
+// In the settings template:
+&lt;option value="&lt;?php echo esc_attr( $id ); ?&gt;" &lt;?php selected( in_array( $id, $saved ) ); ?&gt;&gt;
+  &lt;?php echo esc_html( $name ); ?&gt;
+&lt;/option&gt;</pre>
+
+      <h3 class="sub-h">Good to know</h3>
+      <ul class="notes">
+        <li>Run the script on the page <strong>after</strong> the select exists in the DOM (footer, or inside <code>DOMContentLoaded</code>).</li>
+        <li>Calling <code>new CustomMultiSelect()</code> twice on the same select returns the existing widget instead of duplicating it.</li>
+        <li>If another plugin already turns this select into a Select2 box, disable that call first so the two don't fight.</li>
+        <li>The CSS is injected once by the script. Override the <code>--cms-*</code> variables (colors, radius) in your own stylesheet to re-theme it.</li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- ================= RIGHT: LIVE OUTPUT ================= -->
+  <aside class="sticky">
+    <section class="card">
+      <div class="out-title">
+        <h2>Form payload</h2>
+        <span class="live-dot">Live</span>
+      </div>
+      <pre class="out" id="payload"></pre>
+      <p class="out-note" id="payloadNote">Updates every time a selection changes.</p>
+    </section>
+
+    <section class="card">
+      <h2>Keyboard shortcuts</h2>
+      <p class="sub">Click into any field, then:</p>
+      <ul class="keys">
+        <li><span>Move through results</span><span><kbd>↑</kbd> <kbd>↓</kbd></span></li>
+        <li><span>Select or deselect highlighted</span><kbd>Enter</kbd></li>
+        <li><span>Remove last tag</span><kbd>Backspace</kbd></li>
+        <li><span>Close the list</span><kbd>Esc</kbd></li>
+      </ul>
+    </section>
+  </aside>
+
+</main>
+
+<footer>CustomMultiSelect v1.1.0 demo · MIT License</footer>
+
+<script src="assets/js/multiselect.min.js"></script>
+<script>
+(function () {
+  var form = document.getElementById('demoForm');
+  var payloadEl = document.getElementById('payload');
+  var noteEl = document.getElementById('payloadNote');
+
+  // ----- Initialise widgets (the Regions field auto-initialises via its data attribute) -----
+  var trending = new CustomMultiSelect('#trending_product_ids', {
+    placeholder: 'Search 489 products…'
+  });
+  new CustomMultiSelect('#categories', { placeholder: 'Search categories…' });
+  new CustomMultiSelect('#tags', { placeholder: 'Search tags…' });
+  new CustomMultiSelect('#payments', {
+    placeholder: 'Search payment methods…',
+    closeOnSelect: false,
+    formatOption: function (opt) {
+      var icons = { upi: '📱', card: '💳', netbanking: '🏦', wallet: '👛', cod: '💵' };
+      return (icons[opt.id] || '•') + ' ' + opt.text;
+    }
+  });
+
+  // Remember the "saved" selection so the Reset button has something to restore
+  var savedTrending = trending.getValue();
+
+  // ----- Helpers -----
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function updateCounts() {
+    document.querySelectorAll('[data-count-for]').forEach(function (el) {
+      var sel = document.getElementById(el.getAttribute('data-count-for'));
+      var n = sel ? sel.selectedOptions.length : 0;
+      el.textContent = n + ' selected';
+    });
+  }
+
+  function renderPayload(label) {
+    var fd = new FormData(form);
+    var lines = [];
+    fd.forEach(function (value, key) {
+      lines.push('<span class="k">' + esc(key) + '</span> = <span class="v">' + esc(value) + '</span>');
+    });
+    payloadEl.innerHTML = lines.length
+      ? lines.join('\n')
+      : '<span class="empty">Nothing selected</span>';
+    noteEl.textContent = label || 'Updates every time a selection changes.';
+    updateCounts();
+  }
+
+  // The hidden native selects fire a bubbling "change" event, so one listener covers all fields
+  form.addEventListener('change', function () { renderPayload(); });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    renderPayload('Submitted. This is the key/value list your PHP handler would receive in $_POST.');
+  });
+
+  // ----- Trending field helper buttons -----
+  document.getElementById('btnRandom').addEventListener('click', function () {
+    var all = Array.from(document.getElementById('trending_product_ids').options).map(function (o) { return o.value; });
+    var picks = [];
+    while (picks.length < 5) {
+      var id = all[Math.floor(Math.random() * all.length)];
+      if (picks.indexOf(id) === -1) picks.push(id);
+    }
+    trending.setValue(picks);
+  });
+  document.getElementById('btnReset').addEventListener('click', function () {
+    trending.setValue(savedTrending);
+  });
+  document.getElementById('btnClear').addEventListener('click', function () {
+    trending.setValue([]);
+  });
+
+  renderPayload();
+})();
+</script>
+</body>
+</html>
